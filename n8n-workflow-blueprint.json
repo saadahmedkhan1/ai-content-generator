@@ -210,7 +210,7 @@
           "value": "YOUR_NOTION_DB_ID",
           "mode": "list",
           "cachedResultName": "N8N DB",
-          "cachedResultUrl": "https://www.notion.so/2f484a4e839580e0b206f32ca74c44bd"
+          "cachedResultUrl": "https://www.notion.so/YOUR_NOTION_DB_ID"
         },
         "title": "={{ $('Edit Fields').item.json.video_title }}",
         "propertiesUi": {
