@@ -180,8 +180,8 @@
     },
     {
       "parameters": {
-        "fromEmail": "me.saadahmedkhan@gmail.com",
-        "toEmail": "me.saadahmedkhan@gmail.com",
+        "fromEmail": "youremail@example.com",
+        "toEmail": "youremail@example.com",
         "subject": "=New Social Content: {{ $('Edit Fields').item.json.video_title }}",
         "html": "=<h2>🚀 New Content Generated</h2>\n<p><b>Video Title:</b>{{ $json.video_title }}</p>\n\n<hr>\n\n<h3>🔵 LinkedIn Draft</h3>\n<pre style=\"white-space: pre-wrap; font-family: sans-serif; background-color: #f4f4f4; padding: 10px;\">\n{{ $json.linkedin_draft }}\n</pre>\n\n<hr>\n\n<h3>🐦 Twitter Thread</h3>\n<pre style=\"white-space: pre-wrap; font-family: sans-serif; background-color: #e8f5fd; padding: 10px;\">\n{{ $json.twitter_draft }}\n</pre> ",
         "options": {}
