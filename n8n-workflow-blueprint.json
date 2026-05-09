@@ -207,7 +207,7 @@
         "resource": "databasePage",
         "databaseId": {
           "__rl": true,
-          "value": "2f484a4e-8395-80e0-b206-f32ca74c44bd",
+          "value": "YOUR_NOTION_DB_ID",
           "mode": "list",
           "cachedResultName": "N8N DB",
           "cachedResultUrl": "https://www.notion.so/2f484a4e839580e0b206f32ca74c44bd"
@@ -247,17 +247,17 @@
         "operation": "appendOrUpdate",
         "documentId": {
           "__rl": true,
-          "value": "1bRsCya6APHEhgzVBNkjQ09tdMtysCLiNyXMlO3XDlEQ",
+          "value": "YOUR_GOOGLE_SHEET_ID",
           "mode": "list",
           "cachedResultName": "AI Content Generator",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bRsCya6APHEhgzVBNkjQ09tdMtysCLiNyXMlO3XDlEQ/edit?usp=drivesdk"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
           "value": "gid=0",
           "mode": "list",
           "cachedResultName": "Sheet1",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bRsCya6APHEhgzVBNkjQ09tdMtysCLiNyXMlO3XDlEQ/edit#gid=0"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
         },
         "columns": {
           "mappingMode": "defineBelow",
