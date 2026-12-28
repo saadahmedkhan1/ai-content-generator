@@ -4,7 +4,7 @@
 
 [![Offline workflow checks](https://github.com/saadahmedkhan1/ai-content-generator/actions/workflows/offline-tests.yml/badge.svg?branch=portfolio%2Fcontent-review-v2)](https://github.com/saadahmedkhan1/ai-content-generator/actions/workflows/offline-tests.yml)
 
-[Workflow export](n8n-workflow-blueprint.json) · [Test suite](tests/workflow.test.cjs) · [Verified CI run](https://github.com/saadahmedkhan1/ai-content-generator/actions/runs/52384580721)
+[Workflow export](n8n-workflow-blueprint.json) · [Test suite](tests/workflow.test.cjs) · [Verified CI run](https://github.com/saadahmedkhan1/ai-content-generator/actions/runs/52387425635)
 
 ## Problem and approach
 
@@ -59,6 +59,8 @@ GitHub Actions runs the same command on pushes and pull requests. The tests cove
 ```
 
 ## Technical walkthrough — reproducible without credentials
+
+**Quick demo:** run `node --test --test-name-pattern="synthetic demo" tests/workflow.test.cjs` to select the synthetic demonstration case, or open the [verified demonstration run](https://github.com/saadahmedkhan1/ai-content-generator/actions/runs/52387425635) and expand the test step to see the JSON diagnostic. No external API calls are made.
 
 1. Open the export and inspect the Code nodes for routing, transcript normalization, caption selection and review-only draft validation. The test helper `run()` executes the actual JavaScript from those nodes using synthetic input.
 2. Run `node --test tests/workflow.test.cjs` from the repo root, or open Actions → Offline workflow checks → a successful run. The same command runs in CI and can be started manually from Actions.
