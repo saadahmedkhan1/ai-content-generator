@@ -4,7 +4,7 @@
 
 [![Offline workflow checks](https://github.com/saadahmedkhan1/ai-content-generator/actions/workflows/offline-tests.yml/badge.svg?branch=portfolio%2Fcontent-review-v2)](https://github.com/saadahmedkhan1/ai-content-generator/actions/workflows/offline-tests.yml)
 
-[Workflow export](n8n-workflow-blueprint.json) · [Test suite](tests/workflow.test.cjs) · [Verified CI run](https://github.com/saadahmedkhan1/ai-content-generator/actions/runs/52382386299)
+[Workflow export](n8n-workflow-blueprint.json) · [Test suite](tests/workflow.test.cjs) · [Verified CI run](https://github.com/saadahmedkhan1/ai-content-generator/actions/runs/52384580721)
 
 ## Problem and approach
 
@@ -64,6 +64,8 @@ GitHub Actions runs the same command on pushes and pull requests. The tests cove
 2. Configure OpenAI credentials in the credential manager. If using the caption route, configure authorized YouTube OAuth access; a video URL alone does not grant caption-download permission.
 3. Submit an original or authorized transcript and review the draft outputs. The caption route requires one eligible caption track; otherwise submit text manually.
 4. Review facts, tone, rights and platform length constraints before publication.
+
+Additional mock pipeline simulations chain the actual Code-node functions for manual transcripts and authorized caption responses, then verify review-only output and refusal of ambiguous captions or malformed model responses. A limited high-confidence literal secret-pattern guard scans the n8n export; it is not a full security audit.
 
 ## Evidence and limitations
 
