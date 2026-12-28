@@ -1,5 +1,7 @@
 # AI Content Generator
 
+> **Tested v2 candidate available:** [Explore the updated workflow, architecture and automated tests](https://github.com/saadahmedkhan1/ai-content-generator/tree/portfolio/content-review-v2). The [GitHub Actions offline checks](https://github.com/saadahmedkhan1/ai-content-generator/actions/workflows/offline-tests.yml) succeeded on the review branch; live integration remains unverified. This default branch retains the earlier workflow for reference.
+
 **Transcript-to-content automation and multi-channel distribution**
 
 `n8n` · `OpenAI` · `Notion` · `Google Sheets` · `Slack` · `LinkedIn OAuth`
