@@ -29,3 +29,19 @@ test('model cannot override review status',()=>assert.equal(output(JSON.stringif
 for(const x of [null,[],{}, {...drafts,linkedin_draft:' '},{...drafts,twitter_draft:'x'.repeat(281)},{...drafts,linkedin_draft:'x'.repeat(3001)}])test('reject invalid model draft '+(x===null?'null':Array.isArray(x)?'array':Object.keys(x).join(','))+' '+JSON.stringify(x).length,()=>assert.throws(()=>output(JSON.stringify(x))));
 test('reject malformed model JSON',()=>assert.throws(()=>output('not JSON')));
 test('accepts 280 character short-form draft',()=>assert.equal(output(JSON.stringify({...drafts,twitter_draft:'x'.repeat(280)})).twitter_draft.length,280));
+// Simulated integration: real Code-node functions and synthetic caption/model responses.
+function simulateDraft(input,mocks){
+ const routed=route(input);let source;
+ if(routed.route==='youtube_api'){const chosen=run('Validate Caption Selection',{items:mocks.tracks});assert.equal(chosen.caption_id,mocks.expectedCaption);source=normalize(routed,{data:mocks.caption})}
+ else source=normalize(routed);
+ return output(mocks.model,source.video_id);
+}
+const draftMock={tracks:[{id:'caption_A',snippet:{isDraft:false}}],expectedCaption:'caption_A',caption:'WEBVTT\n00:00:02.000 --> 00:00:03.000\n'+transcript,model:JSON.stringify(drafts)};
+test('mock pipeline: manual and authorized caption paths return review-only drafts',()=>{const direct=simulateDraft({script:transcript},{model:draftMock.model});const caption=simulateDraft({url:'https://youtu.be/abcdefghijk'},draftMock);assert.equal(direct.video_id,null);assert.equal(caption.video_id,'abcdefghijk');assert.equal(direct.status,'Needs human review');assert.equal(caption.status,'Needs human review');assert.equal(caption.linkedin_draft,drafts.linkedin_draft)});
+test('mock pipeline: ambiguous captions and invalid model output refuse drafts',()=>{assert.throws(()=>simulateDraft({url:'https://youtu.be/abcdefghijk'},{...draftMock,tracks:[{id:'a'},{id:'b'}]}));assert.throws(()=>simulateDraft({script:transcript},{model:'not JSON'}));assert.throws(()=>simulateDraft({url:'https://youtu.be/abcdefghijk'},{...draftMock,caption:'WEBVTT'}))});
+
+test('current n8n export has no high-confidence literal secret patterns',()=>{
+ const text=JSON.stringify(workflow);
+ assert.ok(!/(?:AIza[0-9A-Za-z_-]{35}|sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|xox[baprs]-[A-Za-z0-9-]{15,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)/.test(text),'Potential secret detected; inspect without printing it');
+ for(const n of workflow.nodes){assert.ok(!n.credentials);for(const section of ['headerParameters','queryParameters','bodyParameters'])for(const p of n.parameters?.[section]?.parameters||[]){if(/^(?:x-api-key|x-apikey|key|api[_-]?key|authorization|access[_-]?token|password|secret)$/i.test(p.name||''))assert.ok(!p.value || /^(?:YOUR_|REPLACE_|PLACEHOLDER)/i.test(p.value),'Unexpected credential parameter')}}
+});
