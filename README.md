@@ -1,69 +1,66 @@
-# 🚀 AI Content Generator: YouTube to Social Media Pipeline
+# AI Content Generator
 
-[![n8n](https://img.shields.io/badge/Orchestration-n8n-FF6D5A?style=for-the-badge&logo=n8n)](https://n8n.io/)
-[![OpenAI](https://img.shields.io/badge/Intelligence-GPT--4o-412991?style=for-the-badge&logo=openai)](https://openai.com/)
-[![Slack](https://img.shields.io/badge/Review-Slack-4A154B?style=for-the-badge&logo=slack)](https://slack.com/)
-[![LinkedIn](https://img.shields.io/badge/Deployment-LinkedIn-0A66C2?style=for-the-badge&logo=linkedin)](https://linkedin.com/)
+**Transcript-to-content automation and multi-channel distribution**
 
-## 🌐 Project Overview
+`n8n` · `OpenAI` · `Notion` · `Google Sheets` · `Slack` · `LinkedIn OAuth`
 
-**The Zero-Touch Content Pipeline** is a fully automated Fan-Out architecture built in n8n. It completely eliminates the manual labor of repurposing, formatting, and distributing content across multiple social media and internal team platforms.
+[Watch the demo](https://www.youtube.com/watch?v=iimNpieriiE) · [Workflow export](n8n-workflow-blueprint.json) · [Setup](#setup) · [Limitations](#validation-and-limitations)
 
-### 🎥 Watch the Live Demo
+## Problem and solution
 
-[![Watch the Demo](https://img.youtube.com/vi/iimNpieriiE/maxresdefault.jpg)](https://www.youtube.com/watch?v=iimNpieriiE))
+Repurposing a transcript into platform-specific drafts, archiving the results and sharing them with a team is repetitive. This portfolio workflow accepts text or a YouTube URL, transforms the transcript with an LLM and routes structured content to connected applications.
 
-I engineered this solution to handle the entire content lifecycle autonomously. By simply dropping a YouTube link into a webhook, the system fetches the transcript, uses OpenAI to generate platform-specific drafts, archives the data, alerts the team across three different messaging apps simultaneously, and auto-publishes the final post to LinkedIn via OAuth 2.0.
+## Architecture
 
-**The Result:** A 30-minute manual copy-pasting chore reduced to a 3-second automated workflow.
+~~~mermaid
+flowchart TD
+  A[Webhook input] --> B{URL or text?}
+  B -->|URL| C[Retrieve transcript]
+  B -->|Text| D[Transcript text]
+  C --> D
+  D --> E[OpenAI structured drafts]
+  E --> F[Notion and Google Sheets]
+  E --> G[Slack, Telegram, Discord, Gmail]
+  E --> H[LinkedIn publishing integration]
+~~~
+
+| Stage | Responsibility |
+| --- | --- |
+| Intake | Accept a raw transcript or YouTube URL through a webhook |
+| Input routing | Fetch a transcript when a URL is provided; otherwise use submitted text |
+| AI generation | Produce platform-specific drafts in structured JSON |
+| Archiving | Save generated data to Notion and Google Sheets |
+| Distribution | Send output to configured Slack, Telegram, Discord and Gmail destinations |
+| Publishing | Demonstrate LinkedIn publishing through OAuth integration |
+
+## Workflow evidence
+
+![Existing n8n workflow architecture screenshot](dashboard-screenshot.png)
+
+The repository contains an exported workflow and an existing demonstration video. This is a portfolio automation; it is not a claim that the workflow is currently deployed as an always-on service.
+
+## Setup
+
+1. Import [n8n-workflow-blueprint.json](n8n-workflow-blueprint.json) into your own n8n instance.
+2. Reconfigure the input webhook and destinations using your own test resources and credentials. Configure OpenAI and the required Google Workspace, Notion, Slack, Discord, Telegram and LinkedIn connections.
+3. Keep credentials and webhook URLs out of public exports. Check node permissions, destination IDs and input/output mappings.
+4. Disable or disconnect live publishing before the first test. Trigger the workflow with a short, authorised sample transcript and verify the resulting JSON, archive entries and test notifications.
+5. Review the generated content for accuracy and rights before any publication. Only enable live publishing with explicit approval and appropriate access.
+
+## Validation and limitations
+
+The LLM may generate inaccurate or unsuitable drafts, and transcript retrieval, provider quotas and API errors can interrupt execution. Parallel routing does not guarantee simultaneous delivery or a specific execution speed. Use only material you are authorised to process and share.
+
+Suggested acceptance checks:
+
+- Raw text and URL inputs follow the expected branches.
+- Generated output conforms to the expected JSON structure.
+- Archive records and test-channel notifications are consistent.
+- An invalid URL or unavailable API does not cause unintended publishing.
+- Live publishing remains disabled until a human approves the content and destination.
+
+These are recommended checks, not a claim of completed test coverage.
 
 ---
 
-## ⚙️ How It Works (The Pipeline)
-
-1. **The Trigger:** A custom webhook form accepts either a raw text paste or a direct YouTube URL.
-2. **Data Fetching:** If a URL is provided, n8n automatically calls the YouTube API to pull the video's transcript.
-3. **AI Generation:** The unstructured transcript is passed to an **OpenAI** agent. Using prompt engineering, it outputs a structured JSON payload containing highly optimized drafts for different platforms.
-4. **Parallel Archiving:** The data is instantly pushed and saved to a **Notion Database** and **Google Sheets**.
-5. **Internal Fan-Out (Review):** The workflow simultaneously routes the generated drafts to:
-   * **Slack:** Via a secure Bot Token.
-   * **Telegram:** Via a direct API mobile alert.
-   * **Discord:** Via a webhook delivery.
-   * **Gmail:** Emailed directly to the admin.
-6. **Final Deployment:** Bypassing manual entry entirely, the polished draft is published directly to a live **LinkedIn** feed using a secure OAuth 2.0 connection.
-
----
-
-## 🏗️ Architecture & Features
-
-* **Parallel Fan-Out Execution:** Hits 6 different APIs simultaneously without bottlenecking.
-* **Dual-Path Routing:** Built-in logic to handle both API data fetching (YouTube) and manual data entry (Text block) in the same workflow.
-* **Secure Authentication:** Utilizes a mix of API Keys, Webhooks, Bot Tokens, and full OAuth 2.0 handshakes to ensure maximum security.
-
-[![n8n Architecture Screenshot](./dashboard-screenshot.png)](./dashboard-screenshot.png)
-
----
-
-## 📥 Setup Guide
-
-### Running Locally on n8n
-
-1. **Download:** Get the `n8n-workflow-blueprint.json` file from this repository.
-2. **Import:** Open your n8n instance > Workflows > Import Workflow.
-3. **Credentials:** You will need to authenticate the following nodes using your own credentials:
-   * OpenAI API Key
-   * Slack Bot Token (Needs `chat:write` scope)
-   * Discord webhook url
-   * Telegram Bot API Key
-   * LinkedIn OAuth 2.0 (Client ID & Secret)
-   * Notion Internal Integration Secret
-   * Google Workspace Service Account
-4. **Run:** Click "Execute Workflow" and trigger the webhook!
-
----
-
-## 📬 Contact
-
-**Saad U Ahmed Khan** *Expert in Workflow Automation, API Integration, and AI Orchestration.*
-
-[Connect with me on LinkedIn](https://shorturl.at/ourBN)
+Built by [Saad Umar Ahmed Khan](https://github.com/saadahmedkhan1). See [LICENSE](LICENSE).
