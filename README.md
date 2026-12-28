@@ -58,6 +58,15 @@ GitHub Actions runs the same command on pushes and pull requests. The tests cove
 }
 ```
 
+## Technical walkthrough — reproducible without credentials
+
+1. Open the export and inspect the Code nodes for routing, transcript normalization, caption selection and review-only draft validation. The test helper `run()` executes the actual JavaScript from those nodes using synthetic input.
+2. Run `node --test tests/workflow.test.cjs` from the repo root, or open Actions → Offline workflow checks → a successful run. The same command runs in CI and can be started manually from Actions.
+3. Follow two simulated paths: a supplied transcript goes straight to the model stage; an allowed YouTube URL uses a mocked single authorized caption track, whose WebVTT is normalized first. Both pass a synthetic model JSON object to the real output validator.
+4. Observe that the output is always marked Needs human review, even if a model claims it is published. Ambiguous caption tracks, malformed JSON and excessive text lengths are rejected. The exported graph contains no publishing or delivery nodes.
+
+**Engineering decisions:** A manual transcript is an accessible fallback when authorized captions are unavailable. A URL allowlist avoids arbitrary external destinations. Human review is deliberate because format checks cannot guarantee factual accuracy, brand suitability or platform policy compliance. The legacy distribution workflow remains on [main](https://github.com/saadahmedkhan1/ai-content-generator/tree/main).
+
 ## Optional integration setup
 
 1. Import the inactive n8n export in a test instance.
