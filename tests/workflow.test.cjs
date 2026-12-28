@@ -45,3 +45,12 @@ test('current n8n export has no high-confidence literal secret patterns',()=>{
  assert.ok(!/(?:AIza[0-9A-Za-z_-]{35}|sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|xox[baprs]-[A-Za-z0-9-]{15,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)/.test(text),'Potential secret detected; inspect without printing it');
  for(const n of workflow.nodes){assert.ok(!n.credentials);for(const section of ['headerParameters','queryParameters','bodyParameters'])for(const p of n.parameters?.[section]?.parameters||[]){if(/^(?:x-api-key|x-apikey|key|api[_-]?key|authorization|access[_-]?token|password|secret)$/i.test(p.name||''))assert.ok(!p.value || /^(?:YOUR_|REPLACE_|PLACEHOLDER)/i.test(p.value),'Unexpected credential parameter')}}
 });
+// Interview-friendly trace: show that model-provided publication claims have no effect.
+test('synthetic demo: model claims cannot bypass review',t=>{
+ const model=JSON.stringify({...drafts,status:'Published',video_id:'not_authorized',publish:true});
+ const result=simulateDraft({script:transcript},{model});
+ assert.equal(result.status,'Needs human review'); assert.equal(result.video_id,null);
+ assert.equal(result.linkedin_draft,drafts.linkedin_draft);
+ assert.equal(result.twitter_draft,drafts.twitter_draft);
+ t.diagnostic(JSON.stringify({fixture:'synthetic only',route:'manual transcript',modelStatus:'Published',validatedStatus:result.status,drafts:{linkedin:result.linkedin_draft,twitter:result.twitter_draft},externalCalls:0}));
+});
