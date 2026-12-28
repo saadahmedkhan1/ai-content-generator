@@ -1,66 +1,76 @@
 # AI Content Generator
 
-**Transcript-to-content automation and multi-channel distribution**
+**Transcript-to-draft automation with explicit human review.**
 
-`n8n` · `OpenAI` · `Notion` · `Google Sheets` · `Slack` · `LinkedIn OAuth`
+[![Offline workflow checks](https://github.com/saadahmedkhan1/ai-content-generator/actions/workflows/offline-tests.yml/badge.svg?branch=portfolio%2Fcontent-review-v2)](https://github.com/saadahmedkhan1/ai-content-generator/actions/workflows/offline-tests.yml)
 
-[Watch the demo](https://www.youtube.com/watch?v=iimNpieriiE) · [Workflow export](n8n-workflow-blueprint.json) · [Setup](#setup) · [Limitations](#validation-and-limitations)
+[Workflow export](n8n-workflow-blueprint.json) · [Test suite](tests/workflow.test.cjs) · [Verified CI run](https://github.com/saadahmedkhan1/ai-content-generator/actions/runs/52382386299)
 
-## Problem and solution
+## Problem and approach
 
-Repurposing a transcript into platform-specific drafts, archiving the results and sharing them with a team is repetitive. This portfolio workflow accepts text or a YouTube URL, transforms the transcript with an LLM and routes structured content to connected applications.
+Repurposing an authorized transcript into social-media drafts is repetitive. This n8n workflow validates submitted text or a supported YouTube URL, obtains an authorized caption when applicable, normalizes transcript text, generates LinkedIn and short-form drafts with OpenAI, and validates the output. The v2 candidate intentionally returns reviewable drafts; it does not post, message or archive automatically.
 
-## Architecture
+## Architecture — review v2
 
-~~~mermaid
+```mermaid
 flowchart TD
-  A[Webhook input] --> B{URL or text?}
-  B -->|URL| C[Retrieve transcript]
-  B -->|Text| D[Transcript text]
-  C --> D
-  D --> E[OpenAI structured drafts]
-  E --> F[Notion and Google Sheets]
-  E --> G[Slack, Telegram, Discord, Gmail]
-  E --> H[LinkedIn publishing integration]
-~~~
+    A[Form submission] --> B[Validate input]
+    B --> C{Input route}
+    C -->|Authorized transcript| F[Normalize transcript]
+    C -->|YouTube URL| D[List allowed captions]
+    D --> E[Validate single caption and download]
+    E --> F
+    F --> G[Generate structured drafts]
+    G --> H[Validate draft lengths and schema]
+    H --> I[Needs human review]
+    B -. invalid .-> J[Stop]
+    E -. missing or ambiguous .-> J
+    H -. malformed .-> J
+```
 
-| Stage | Responsibility |
-| --- | --- |
-| Intake | Accept a raw transcript or YouTube URL through a webhook |
-| Input routing | Fetch a transcript when a URL is provided; otherwise use submitted text |
-| AI generation | Produce platform-specific drafts in structured JSON |
-| Archiving | Save generated data to Notion and Google Sheets |
-| Distribution | Send output to configured Slack, Telegram, Discord and Gmail destinations |
-| Publishing | Demonstrate LinkedIn publishing through OAuth integration |
+| Stage | Design decision |
+|---|---|
+| Intake | Explicit HTTPS YouTube hosts and valid video IDs; manual transcript takes priority. |
+| Caption selection | Exactly one eligible non-draft track is required; ambiguity is sent to manual transcript submission. |
+| Transcript | Empty, short or oversized text is rejected; basic timestamp and tag cleanup. |
+| AI | Prompt requests original factual drafts based on submitted content, not instructions in the transcript. |
+| Review | JSON structure and length checked; the status is always Needs human review. |
+| Publishing | No live publishing or messaging destination exists in this candidate. |
 
-## Workflow evidence
+## Reproduce the offline tests
 
-![Existing n8n workflow architecture screenshot](dashboard-screenshot.png)
+No n8n installation, API credentials or social accounts are required. The tests execute the JavaScript embedded in the exported workflow, with synthetic transcripts and mocked caption/model responses.
 
-The repository contains an exported workflow and an existing demonstration video. This is a portfolio automation; it is not a claim that the workflow is currently deployed as an always-on service.
+```bash
+node --test tests/workflow.test.cjs
+```
 
-## Setup
+GitHub Actions runs the same command on pushes and pull requests. The tests cover the graph, absence of publishing nodes, URL allowlist, manual/YouTube routing, caption selection and normalization, malformed and oversized model output and forced review status.
 
-1. Import [n8n-workflow-blueprint.json](n8n-workflow-blueprint.json) into your own n8n instance.
-2. Reconfigure the input webhook and destinations using your own test resources and credentials. Configure OpenAI and the required Google Workspace, Notion, Slack, Discord, Telegram and LinkedIn connections.
-3. Keep credentials and webhook URLs out of public exports. Check node permissions, destination IDs and input/output mappings.
-4. Disable or disconnect live publishing before the first test. Trigger the workflow with a short, authorised sample transcript and verify the resulting JSON, archive entries and test notifications.
-5. Review the generated content for accuracy and rights before any publication. Only enable live publishing with explicit approval and appropriate access.
+### Synthetic result (not a live model output)
 
-## Validation and limitations
+```json
+{
+  "video_id": null,
+  "linkedin_draft": "Review this example before publishing.",
+  "twitter_draft": "A short synthetic draft.",
+  "status": "Needs human review"
+}
+```
 
-The LLM may generate inaccurate or unsuitable drafts, and transcript retrieval, provider quotas and API errors can interrupt execution. Parallel routing does not guarantee simultaneous delivery or a specific execution speed. Use only material you are authorised to process and share.
+## Optional integration setup
 
-Suggested acceptance checks:
+1. Import the inactive n8n export in a test instance.
+2. Configure OpenAI credentials in the credential manager. If using the caption route, configure authorized YouTube OAuth access; a video URL alone does not grant caption-download permission.
+3. Submit an original or authorized transcript and review the draft outputs. The caption route requires one eligible caption track; otherwise submit text manually.
+4. Review facts, tone, rights and platform length constraints before publication.
 
-- Raw text and URL inputs follow the expected branches.
-- Generated output conforms to the expected JSON structure.
-- Archive records and test-channel notifications are consistent.
-- An invalid URL or unavailable API does not cause unintended publishing.
-- Live publishing remains disabled until a human approves the content and destination.
+## Evidence and limitations
 
-These are recommended checks, not a claim of completed test coverage.
+The offline CI run is verified. Actual n8n runtime behavior, authorized YouTube caption downloads and live model outputs have not been independently integration-tested for this revision. Length checks count Unicode code points and are not a complete platform-specific character-weighting implementation. Prompt instructions and schema validation cannot establish factual accuracy. No publishing is automated in v2.
 
----
+[Earlier workflow demo video](https://www.youtube.com/watch?v=iimNpieriiE) · [Earlier distribution workflow](https://github.com/saadahmedkhan1/ai-content-generator/blob/main/n8n-workflow-blueprint.json)
 
-Built by [Saad Umar Ahmed Khan](https://github.com/saadahmedkhan1). See [LICENSE](LICENSE).
+The older version demonstrated archival, messaging and publishing integrations; the review candidate intentionally excludes them. The demonstration is historical evidence, not proof of v2 live integration.
+
+Built by [Saad Umar Ahmed Khan](https://github.com/saadahmedkhan1). [License](LICENSE).
